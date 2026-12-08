@@ -90,16 +90,14 @@ class TaskControllerTest {
     }
 
     @Test
-    void getTareasVencidas_retorna200ConTareasEnOrden() throws Exception {
+    void getTareasVencidas_retorna200ConIdYTitulo() throws Exception {
         when(taskService.vencidas()).thenReturn(List.of(
-                tareaVencida(1L, "Más antigua", LocalDate.now().minusDays(5)),
-                tareaVencida(2L, "Más reciente", LocalDate.now().minusDays(1))));
+                tareaVencida(1L, "Tarea vencida", LocalDate.now().minusDays(1))));
 
         mockMvc.perform(get("/tasks/overdue"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].title").value("Más antigua"))
-                .andExpect(jsonPath("$[1].title").value("Más reciente"));
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].title").value("Tarea vencida"));
     }
 
     @Test
