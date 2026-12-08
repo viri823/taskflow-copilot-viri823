@@ -104,6 +104,14 @@ public class TaskService {
                 .toList();
     }
 
+    /** Lista solo las tareas vencidas, primero la que lleva más tiempo vencida. */
+    public List<Task> vencidas() {
+        return repository.findAll().stream()
+                .filter(Task::estaVencida)
+                .sorted(TaskOrders.POR_FECHA)
+                .toList();
+    }
+
     /** Filtra las tareas por estado (?status=). '==' entre enums es seguro. */
     public List<Task> porEstado(TaskStatus status) {
         return repository.findAll().stream()
