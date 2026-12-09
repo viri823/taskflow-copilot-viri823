@@ -1,5 +1,6 @@
 package com.taskflow.controller;
 
+import com.taskflow.dto.TaskAssigneeUpdateRequest;
 import com.taskflow.dto.TaskRequest;
 import com.taskflow.dto.TaskResponse;
 import com.taskflow.dto.TaskStatusUpdateRequest;
@@ -150,5 +151,16 @@ public class TaskController {
                                     @Valid @RequestBody TaskStatusUpdateRequest request) {
         Task actualizada = taskService.cambiarStatus(id, request.status());
         return TaskMapper.aResponse(actualizada);
+    }
+
+    /** PATCH /tasks/{id}/assignee — cambia solo el responsable; 404 si no existe y 422 si está terminada. */
+    @Operation(summary = "Cambia el responsable de una tarea",
+            description = "Actualiza solo el responsable. 404 si la tarea no existe; 422 si ya está terminada.")
+    @PatchMapping("/tasks/{id}/assignee")
+    public TaskResponse patchAssignee(@PathVariable("id") Long id,
+                                      @Valid @RequestBody TaskAssigneeUpdateRequest request) {
+        Task tarea = taskService.buscarPorId(id)
+                .orElseThrow(() -> new TaskNotFoundException(id));
+        return TaskMapper.aResponse(taskService.reasignar(tarea, request.assigneeId()));
     }
 }
