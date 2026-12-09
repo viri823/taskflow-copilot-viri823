@@ -96,6 +96,18 @@ class ReasignarTareaControllerTest {
                 any(Task.class), any());
     }
 
+    @Test
+    void patchAssignee_conAssigneeIdCero_devuelve400YNoReasigna() throws Exception {
+        mockMvc.perform(patch("/tasks/6/assignee")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"assigneeId\":0}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0]").value(containsString("assigneeId")));
+
+        verify(taskService, never()).reasignar(
+                any(Task.class), any());
+    }
+
     private Task tarea(Long id, TaskStatus status, Long assigneeId) {
         try {
             return new Task(id, "Tarea de prueba", "desc", status, Priority.MED,
