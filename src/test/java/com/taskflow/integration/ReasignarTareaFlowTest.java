@@ -1,6 +1,7 @@
 package com.taskflow.integration;
 
 import com.jayway.jsonpath.JsonPath;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -26,6 +27,9 @@ class ReasignarTareaFlowTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private EntityManager entityManager;
+
     @Test
     void patchAssignee_sinToken_devuelve401() throws Exception {
         mockMvc.perform(patch("/tasks/4/assignee")
@@ -45,6 +49,9 @@ class ReasignarTareaFlowTest {
                         .content("{\"assigneeId\":2}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.assigneeId").value(2));
+
+        entityManager.flush();
+        entityManager.clear();
 
         mockMvc.perform(get("/tasks/4").header("Authorization", bearer))
                 .andExpect(status().isOk())
